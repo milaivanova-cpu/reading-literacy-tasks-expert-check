@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+<meta charset="UTF-8">
+<title>Протокол за експертна оценка — Задачи за четивна грамотност</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap');
+
+  :root {
+    --bg: #F5F2EC;
+    --ink: #1A1714;
+    --ink-soft: #5A5550;
+    --rule: #D4CFC7;
+    --accent: #C84B2F;
+    --grade5: #1E5799;
+    --grade6: #C84B2F;
+    --grade7: #1E6B4A;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    color: var(--ink);
+    background: #fff;
+    line-height: 1.5;
+  }
+
+  /* ── PRINT PAGE SETUP ── */
+  @page { size: A4; margin: 18mm 16mm 18mm 16mm; }
+  @media print {
+    .no-print { display: none !important; }
+    .page-break { page-break-before: always; }
+    body { font-size: 11px; }
+    .eval-table td, .eval-table th { padding: 4px 6px; }
+    .notes-row textarea { height: 36px; }
+  }
+
+  /* ── SCREEN WRAPPER ── */
+  .screen-wrapper {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 24px;
+  }
+
+  /* ── TOP BAR (screen only) ── */
+  .top-bar {
+    background: var(--ink);
+    color: #fff;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 24px;
+    border-radius: 6px;
+    flex-wrap: wrap;
+  }
+  .top-bar h1 { font-size: 15px; font-weight: 600; }
+  .top-bar p { font-size: 12px; opacity: .75; }
+  .print-btn {
+    margin-left: auto;
+    padding: 8px 18px;
+    background: var(--accent);
+    color: #fff;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+  }
+  .print-btn:hover { opacity: .9; }
+
+  /* ── GRADE SELECTOR (screen only) ── */
+  .grade-selector {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .grade-btn {
+    padding: 8px 20px;
+    border: 2px solid var(--rule);
+    background: #fff;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--ink-soft);
+    transition: all .15s;
+  }
+  .grade-btn:hover { border-color: var(--ink); color: var(--ink); }
+  .grade-btn.active[data-g="5"] { background: var(--grade5); color: #fff; border-color: var(--grade5); }
+  .grade-btn.active[data-g="6"] { background: var(--grade6); color: #fff; border-color: var(--grade6); }
+  .grade-btn.active[data-g="7"] { background: var(--grade7); color: #fff; border-color: var(--grade7); }
+
+  /* ── PROTOCOL SECTION ── */
+  .protocol { display: none; }
+  .protocol.active { display: block; }
+
+  /* ── HEADER ── */
+  .proto-header {
+    padding: 14px 18px;
+    border-radius: 6px 6px 0 0;
+    margin-bottom: 0;
+  }
+  .proto-header[data-g="5"] { background: var(--grade5); color: #fff; }
+  .proto-header[data-g="6"] { background: var(--grade6); color: #fff; }
+  .proto-header[data-g="7"] { background: var(--grade7); color: #fff; }
+  .proto-header h2 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+  .proto-header p { font-size: 11px; opacity: .85; }
+
+  /* ── META ROW ── */
+  .meta-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 0;
+    border: 1px solid var(--rule);
+    border-top: none;
+    border-bottom: 2px solid var(--rule);
+  }
+  .meta-cell {
+    padding: 8px 12px;
+    border-right: 1px solid var(--rule);
+    font-size: 11px;
+  }
+  .meta-cell:last-child { border-right: none; }
+  .meta-cell label { display: block; font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); margin-bottom: 3px; }
+  .meta-cell input {
+    width: 100%;
+    border: none;
+    border-bottom: 1px solid var(--rule);
+    padding: 2px 0;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    background: transparent;
+  }
+  .meta-cell input:focus { outline: none; border-bottom-color: var(--accent); }
+
+  /* ── INSTRUCTIONS ── */
+  .instructions {
+    background: #FFFBEB;
+    border: 1px solid #FDE68A;
+    border-top: none;
+    padding: 10px 14px;
+    font-size: 11px;
+    color: #7C2D12;
+    line-height: 1.6;
+  }
+  .instructions strong { font-weight: 600; }
+
+  /* ── CRITERIA KEY ── */
+  .criteria-key {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0;
+    border: 1px solid var(--rule);
+    border-top: none;
+  }
+  .crit-item {
+    padding: 6px 12px;
+    border-right: 1px solid var(--rule);
+    border-bottom: 1px solid var(--rule);
+    font-size: 11px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+  .crit-item:nth-child(even) { border-right: none; }
+  .crit-item:nth-last-child(-n+2) { border-bottom: none; }
+  .crit-num {
+    font-weight: 700;
+    font-size: 12px;
+    min-width: 18px;
+    color: var(--accent);
+  }
+
+  /* ── EVAL TABLE ── */
+  .eval-table {
+    width: 100%;
+    border-collapse: collapse;
+    border: 1px solid var(--rule);
+    border-top: none;
+    margin-bottom: 0;
+    font-size: 11.5px;
+  }
+  .eval-table th {
+    background: #F5F2EC;
+    padding: 7px 8px;
+    border: 1px solid var(--rule);
+    text-align: center;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: .04em;
+    color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .eval-table th.task-col { width: 80px; text-align: left; }
+  .eval-table th.crit-col { width: 52px; }
+  .eval-table th.notes-col { text-align: left; }
+
+  .eval-table td {
+    border: 1px solid var(--rule);
+    padding: 6px 8px;
+    vertical-align: middle;
+  }
+  .eval-table td.task-id {
+    font-weight: 600;
+    font-size: 11px;
+    white-space: nowrap;
+  }
+  .eval-table td.task-desc {
+    font-size: 10.5px;
+    color: var(--ink-soft);
+    line-height: 1.4;
+  }
+  .eval-table td.score-cell {
+    text-align: center;
+    padding: 4px;
+  }
+  .eval-table tr:nth-child(even) td { background: #FAFAF8; }
+  .eval-table tr.group-header td {
+    background: #E8EEF5;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: #2D5986;
+    padding: 4px 8px;
+  }
+  .eval-table tr.group-header[data-nabor="2"] td { background: #E8F2ED; color: #2E7D32; }
+  .eval-table tr.group-header[data-nabor="3"] td { background: #F2EAF5; color: #6B21A8; }
+
+  /* Radio buttons styled as score boxes */
+  .score-group {
+    display: flex;
+    gap: 3px;
+    justify-content: center;
+  }
+  .score-group label {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+    cursor: pointer;
+  }
+  .score-group label span {
+    font-size: 9px;
+    color: var(--ink-soft);
+  }
+  .score-group input[type="radio"] {
+    appearance: none;
+    width: 22px;
+    height: 22px;
+    border: 1.5px solid var(--rule);
+    border-radius: 3px;
+    cursor: pointer;
+    position: relative;
+    transition: all .12s;
+  }
+  .score-group input[type="radio"]:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+  .score-group input[type="radio"]:checked::after {
+    content: '✓';
+    position: absolute;
+    color: #fff;
+    font-size: 13px;
+    font-weight: 700;
+    top: 1px;
+    left: 4px;
+  }
+  .score-group input[type="radio"].green:checked { background: #2E7D32; border-color: #2E7D32; }
+  .score-group input[type="radio"].red:checked { background: #C62828; border-color: #C62828; }
+
+  /* Notes textarea */
+  .notes-cell textarea {
+    width: 100%;
+    border: none;
+    border-bottom: 1px dashed var(--rule);
+    resize: none;
+    height: 42px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    background: transparent;
+    color: var(--ink);
+    padding: 2px 0;
+  }
+  .notes-cell textarea:focus { outline: none; border-bottom-color: var(--accent); }
+
+  /* ── SUMMARY BOX ── */
+  .summary-box {
+    border: 1px solid var(--rule);
+    border-top: none;
+    padding: 12px 16px;
+    background: var(--bg);
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 16px;
+  }
+  .sum-item label {
+    display: block;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--ink-soft);
+    margin-bottom: 4px;
+  }
+  .sum-item textarea {
+    width: 100%;
+    border: 1px solid var(--rule);
+    border-radius: 3px;
+    padding: 6px 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 11px;
+    height: 60px;
+    resize: none;
+    background: #fff;
+  }
+  .sum-item textarea:focus { outline: none; border-color: var(--accent); }
+
+  /* ── SIGNATURE ROW ── */
+  .sig-row {
+    border: 1px solid var(--rule);
+    border-top: none;
+    padding: 10px 16px;
+    display: flex;
+    gap: 24px;
+    font-size: 11px;
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  .sig-row label { color: var(--ink-soft); font-size: 10px; margin-right: 4px; }
+  .sig-row input {
+    border: none;
+    border-bottom: 1px solid var(--rule);
+    padding: 2px 0;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 12px;
+    min-width: 160px;
+    background: transparent;
+  }
+  .sig-row input:focus { outline: none; border-bottom-color: var(--accent); }
+
+  /* ── VERDICT BADGE ── */
+  .verdict-row {
+    border: 1px solid var(--rule);
+    border-top: 2px solid var(--rule);
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    background: #fff;
+  }
+  .verdict-row span { color: var(--ink-soft); }
+  .verdict-opt {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .verdict-opt input[type="radio"] {
+    appearance: none;
+    width: 16px;
+    height: 16px;
+    border: 2px solid var(--rule);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .verdict-opt.accept input:checked { border-color: #2E7D32; background: #2E7D32; }
+  .verdict-opt.reject input:checked { border-color: #C62828; background: #C62828; }
+  .verdict-opt.revise input:checked { border-color: #F57F17; background: #F57F17; }
+  .verdict-opt.accept { color: #2E7D32; }
+  .verdict-opt.reject { color: #C62828; }
+  .verdict-opt.revise { color: #E65100; }
+
+  .spacer { height: 32px; }
+</style>
+</head>
+<body>
+
+<div class="screen-wrapper">
+
+  <!-- TOP BAR -->
+  <div class="top-bar no-print">
+    <div>
+      <h1>Протокол за експертна оценка</h1>
+      <p>Задачи за четивна грамотност · НПП / Нов начин на преподаване</p>
+    </div>
+    <button class="print-btn" onclick="window.print()">🖨 Разпечатай</button>
+  </div>
+
+  <!-- GRADE SELECTOR -->
+  <div class="grade-selector no-print">
+    <button class="grade-btn active" data-g="5" onclick="showGrade('5', this)">5. клас</button>
+    <button class="grade-btn" data-g="6" onclick="showGrade('6', this)">6. клас</button>
+    <button class="grade-btn" data-g="7" onclick="showGrade('7', this)">7. клас</button>
+  </div>
+
+  <!-- ══ GRADE 5 ══ -->
+  <div class="protocol active" id="proto-5">
+    <div class="proto-header" data-g="5">
+      <h2>Протокол за експертна оценка — 5. клас</h2>
+      <p>Три набора · Биология/Природни науки + История/БЕЛ · 18 задачи общо</p>
+    </div>
+    <div class="meta-row">
+      <div class="meta-cell"><label>Дата</label><input type="text" placeholder="дд.мм.гггг"></div>
+      <div class="meta-cell"><label>Оценител (инициали / роля)</label><input type="text" placeholder="напр. И.П. — учител 5. кл."></div>
+      <div class="meta-cell"><label>Клас / Училище (по желание)</label><input type="text" placeholder="напр. 5А, СУ Климент Охридски"></div>
+    </div>
+    <div class="instructions">
+      <strong>Как да попълните протокола:</strong> За всяка задача поставете оценка по 7-те критерия (✓ = да / × = не / ? = не съм сигурен). Ако имате забележка, я запишете в колона „Бележки". Финалният вердикт е на дъното на всяка секция.
+    </div>
+    <div class="criteria-key">
+      <div class="crit-item"><span class="crit-num">К1</span>Условието е ясно — ученик от 5. клас ще разбере какво се иска</div>
+      <div class="crit-item"><span class="crit-num">К2</span>Верният отговор е единствен (при структуриран отговор)</div>
+      <div class="crit-item"><span class="crit-num">К3</span>Ключът е ясен и приемлив (при свободен отговор)</div>
+      <div class="crit-item"><span class="crit-num">К4</span>Няма фактологична грешка в текста или в задачата</div>
+      <div class="crit-item"><span class="crit-num">К5</span>Темата е от учебното съдържание за 5. клас</div>
+      <div class="crit-item"><span class="crit-num">К6</span>Трудността е подходяща за 5. клас (не очевидна, не непосилна)</div>
+      <div class="crit-item"><span class="crit-num">К7</span>Задачата измерва четене с разбиране, а не само биологично/историческо знание</div>
+    </div>
+
+    <table class="eval-table">
+      <thead>
+        <tr>
+          <th class="task-col">Задача</th>
+          <th class="task-col" style="width:160px;">Кратко описание</th>
+          <th class="crit-col">К1</th>
+          <th class="crit-col">К2/К3</th>
+          <th class="crit-col">К4</th>
+          <th class="crit-col">К5</th>
+          <th class="crit-col">К6</th>
+          <th class="crit-col">К7</th>
+          <th class="notes-col">Бележки / предложения</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="group-header" data-nabor="1"><td colspan="9">НАБОР 1 — Дишането при организмите (Човекът и природата, изложение)</td></tr>
+        <tr>
+          <td class="task-id">Ч51-1</td>
+          <td class="task-desc">Орган за дишане при рибите (П1, лесна)</td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-1-k1" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-1-k1" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-1-k1" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-1-k2" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-1-k2" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-1-k2" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-1-k4" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-1-k4" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-1-k4" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-1-k5" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-1-k5" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-1-k5" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-1-k6" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-1-k6" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-1-k6" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-1-k7" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-1-k7" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-1-k7" value="q"><span>?</span></label></div></td>
+          <td class="notes-cell"><textarea placeholder="напишете тук…"></textarea></td>
+        </tr>
+        <tr>
+          <td class="task-id">Ч51-2</td>
+          <td class="task-desc">Тема на текста (П2, оптимална)</td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-2-k1" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-2-k1" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-2-k1" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-2-k2" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-2-k2" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-2-k2" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-2-k4" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-2-k4" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-2-k4" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-2-k5" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-2-k5" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-2-k5" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-2-k6" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-2-k6" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-2-k6" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-2-k7" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-2-k7" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-2-k7" value="q"><span>?</span></label></div></td>
+          <td class="notes-cell"><textarea placeholder="напишете тук…"></textarea></td>
+        </tr>
+        <tr>
+          <td class="task-id">Ч51-3</td>
+          <td class="task-desc">Две неща при дишане на клетките (П1, свободен)</td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-3-k1" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-3-k1" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-3-k1" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-3-k2" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-3-k2" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-3-k2" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-3-k4" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-3-k4" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-3-k4" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-3-k5" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-3-k5" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-3-k5" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-3-k6" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-3-k6" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-3-k6" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-3-k7" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-3-k7" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-3-k7" value="q"><span>?</span></label></div></td>
+          <td class="notes-cell"><textarea placeholder="напишете тук…"></textarea></td>
+        </tr>
+        <tr>
+          <td class="task-id">Ч51-4</td>
+          <td class="task-desc">Разлика растения/риби (П2, оптимална)</td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-4-k1" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-4-k1" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-4-k1" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-4-k2" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-4-k2" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-4-k2" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-4-k4" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-4-k4" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-4-k4" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-4-k5" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-4-k5" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-4-k5" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-4-k6" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-4-k6" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-4-k6" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-4-k7" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-4-k7" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-4-k7" value="q"><span>?</span></label></div></td>
+          <td class="notes-cell"><textarea placeholder="напишете тук…"></textarea></td>
+        </tr>
+        <tr>
+          <td class="task-id">Ч51-5</td>
+          <td class="task-desc">Съотнасяне организъм/орган (П2, съотнасяне)</td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-5-k1" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-5-k1" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-5-k1" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-5-k2" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-5-k2" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-5-k2" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-5-k4" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-5-k4" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-5-k4" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-5-k5" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-5-k5" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-5-k5" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-5-k6" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-5-k6" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-5-k6" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-5-k7" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-5-k7" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-5-k7" value="q"><span>?</span></label></div></td>
+          <td class="notes-cell"><textarea placeholder="напишете тук…"></textarea></td>
+        </tr>
+        <tr>
+          <td class="task-id">Ч51-6</td>
+          <td class="task-desc">Дишането и единството на природата (П3, свободен)</td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-6-k1" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-6-k1" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-6-k1" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-6-k2" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-6-k2" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-6-k2" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-6-k4" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-6-k4" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-6-k4" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-6-k5" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-6-k5" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-6-k5" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-6-k6" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-6-k6" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-6-k6" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-6-k7" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-6-k7" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-6-k7" value="q"><span>?</span></label></div></td>
+          <td class="notes-cell"><textarea placeholder="напишете тук…"></textarea></td>
+        </tr>
+
+        <tr class="group-header" data-nabor="2"><td colspan="9">НАБОР 2 — Орфей и Евридика (История / БЕЛ митология, нарация)</td></tr>
+        <tr>
+          <td class="task-id">Ч52-1</td>
+          <td class="task-desc">Защо Орфей слязъл (П1, лесна)</td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-7-k1" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-7-k1" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-7-k1" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-7-k2" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-7-k2" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-7-k2" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-7-k4" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-7-k4" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-7-k4" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-7-k5" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-7-k5" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-7-k5" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-7-k6" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-7-k6" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-7-k6" value="q"><span>?</span></label></div></td>
+          <td class="score-cell"><div class="score-group"><label><input type="radio" name="5-7-k7" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-7-k7" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-7-k7" value="q"><span>?</span></label></div></td>
+          <td class="notes-cell"><textarea placeholder="напишете тук…"></textarea></td>
+        </tr>
+        <tr><td class="task-id">Ч52-2</td><td class="task-desc">Как преминал Цербер (П1, свободен)</td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-8-k1" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-8-k1" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-8-k1" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-8-k2" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-8-k2" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-8-k2" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-8-k4" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-8-k4" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-8-k4" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-8-k5" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-8-k5" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-8-k5" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-8-k6" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-8-k6" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-8-k6" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-8-k7" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-8-k7" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-8-k7" value="q"><span>?</span></label></div></td><td class="notes-cell"><textarea placeholder="напишете тук…"></textarea></td></tr>
+        <tr><td class="task-id">Ч52-3</td><td class="task-desc">Вярно твърдение (П1, оптимална)</td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-9-k1" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-9-k1" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-9-k1" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-9-k2" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-9-k2" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-9-k2" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-9-k4" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-9-k4" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-9-k4" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-9-k5" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-9-k5" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-9-k5" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-9-k6" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-9-k6" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-9-k6" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-9-k7" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-9-k7" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-9-k7" value="q"><span>?</span></label></div></td><td class="notes-cell"><textarea placeholder="напишете тук…"></textarea></td></tr>
+        <tr><td class="task-id">Ч52-4</td><td class="task-desc">Защо се обърнал (П2, оптимална)</td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-10-k1" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-10-k1" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-10-k1" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-10-k2" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-10-k2" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-10-k2" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-10-k4" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-10-k4" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-10-k4" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-10-k5" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-10-k5" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-10-k5" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-10-k6" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-10-k6" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-10-k6" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-10-k7" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-10-k7" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-10-k7" value="q"><span>?</span></label></div></td><td class="notes-cell"><textarea placeholder="напишете тук…"></textarea></td></tr>
+        <tr><td class="task-id">Ч52-5</td><td class="task-desc">Поука на мита (П3, свободен)</td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-11-k1" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-11-k1" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-11-k1" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-11-k2" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-11-k2" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-11-k2" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-11-k4" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-11-k4" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-11-k4" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-11-k5" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-11-k5" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-11-k5" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-11-k6" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-11-k6" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-11-k6" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-11-k7" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-11-k7" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-11-k7" value="q"><span>?</span></label></div></td><td class="notes-cell"><textarea placeholder="напишете тук…"></textarea></td></tr>
+        <tr><td class="task-id">Ч52-6</td><td class="task-desc">Оценка на постъпката на Орфей (П4, трудна)</td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-12-k1" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-12-k1" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-12-k1" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-12-k2" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-12-k2" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-12-k2" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-12-k4" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-12-k4" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-12-k4" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-12-k5" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-12-k5" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-12-k5" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-12-k6" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-12-k6" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-12-k6" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-12-k7" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-12-k7" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-12-k7" value="q"><span>?</span></label></div></td><td class="notes-cell"><textarea placeholder="напишете тук…"></textarea></td></tr>
+
+        <tr class="group-header" data-nabor="3"><td colspan="9">НАБОР 3 — Планетите (Човекът и природата, смесен текст + таблица)</td></tr>
+        <tr><td class="task-id">Ч53-1</td><td class="task-desc">Вярно твърдение (П1, оптимална)</td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-13-k1" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-13-k1" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-13-k1" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-13-k2" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-13-k2" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-13-k2" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-13-k4" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-13-k4" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-13-k4" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-13-k5" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-13-k5" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-13-k5" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-13-k6" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-13-k6" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-13-k6" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-13-k7" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-13-k7" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-13-k7" value="q"><span>?</span></label></div></td><td class="notes-cell"><textarea placeholder="напишете тук…"></textarea></td></tr>
+        <tr><td class="task-id">Ч53-2</td><td class="task-desc">Най-малка планета от таблица (П1, лесна)</td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-14-k1" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-14-k1" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-14-k1" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-14-k2" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-14-k2" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-14-k2" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-14-k4" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-14-k4" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-14-k4" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-14-k5" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-14-k5" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-14-k5" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-14-k6" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-14-k6" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-14-k6" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-14-k7" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-14-k7" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-14-k7" value="q"><span>?</span></label></div></td><td class="notes-cell"><textarea placeholder="напишете тук…"></textarea></td></tr>
+        <tr><td class="task-id">Ч53-3</td><td class="task-desc">Планети без спътници (П1, оптимална)</td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-15-k1" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-15-k1" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-15-k1" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-15-k2" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-15-k2" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-15-k2" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-15-k4" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-15-k4" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-15-k4" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-15-k5" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-15-k5" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-15-k5" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-15-k6" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-15-k6" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-15-k6" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-15-k7" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-15-k7" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-15-k7" value="q"><span>?</span></label></div></td><td class="notes-cell"><textarea placeholder="напишете тук…"></textarea></td></tr>
+        <tr><td class="task-id">Ч53-4</td><td class="task-desc">Нептун vs Юпитер — извод (П2, оптимална)</td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-16-k1" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-16-k1" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-16-k1" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-16-k2" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-16-k2" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-16-k2" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-16-k4" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-16-k4" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-16-k4" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-16-k5" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-16-k5" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-16-k5" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-16-k6" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-16-k6" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-16-k6" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-16-k7" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-16-k7" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-16-k7" value="q"><span>?</span></label></div></td><td class="notes-cell"><textarea placeholder="напишете тук…"></textarea></td></tr>
+        <tr><td class="task-id">Ч53-5</td><td class="task-desc">Опровержение на твърдение (П3, оптимална)</td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-17-k1" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-17-k1" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-17-k1" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-17-k2" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-17-k2" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-17-k2" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-17-k4" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-17-k4" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-17-k4" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-17-k5" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-17-k5" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-17-k5" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-17-k6" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-17-k6" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-17-k6" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-17-k7" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-17-k7" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-17-k7" value="q"><span>?</span></label></div></td><td class="notes-cell"><textarea placeholder="напишете тук…"></textarea></td></tr>
+        <tr><td class="task-id">Ч53-6</td><td class="task-desc">Постери за изложба — изчисление (П3, лесна)</td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-18-k1" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-18-k1" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-18-k1" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-18-k2" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-18-k2" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-18-k2" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-18-k4" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-18-k4" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-18-k4" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-18-k5" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-18-k5" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-18-k5" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-18-k6" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-18-k6" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-18-k6" value="q"><span>?</span></label></div></td><td class="score-cell"><div class="score-group"><label><input type="radio" name="5-18-k7" value="y" class="green"><span>✓</span></label><label><input type="radio" name="5-18-k7" value="n" class="red"><span>×</span></label><label><input type="radio" name="5-18-k7" value="q"><span>?</span></label></div></td><td class="notes-cell"><textarea placeholder="напишете тук…"></textarea></td></tr>
+      </tbody>
+    </table>
+
+    <div class="summary-box">
+      <div class="sum-item">
+        <label>Задачи, препоръчани за отпадане</label>
+        <textarea placeholder="напр. Ч51-6, Ч53-6 — условието е неясно"></textarea>
+      </div>
+      <div class="sum-item">
+        <label>Задачи, препоръчани за преработка</label>
+        <textarea placeholder="напр. Ч52-4 — дистракторите не са достатъчно правдоподобни"></textarea>
+      </div>
+      <div class="sum-item">
+        <label>Общи бележки за текстовете</label>
+        <textarea placeholder="напр. Текстът за планетите е прекалено дълъг за 5. клас"></textarea>
+      </div>
+    </div>
+
+    <div class="verdict-row">
+      <span>Общ вердикт за набора:</span>
+      <label class="verdict-opt accept"><input type="radio" name="v5" value="accept"> Приема се без промени</label>
+      <label class="verdict-opt revise"><input type="radio" name="v5" value="revise"> Приема се след редакция</label>
+      <label class="verdict-opt reject"><input type="radio" name="v5" value="reject"> Задачите трябва да се преработят изцяло</label>
+    </div>
+
+    <div class="sig-row">
+      <div><label>Подпис / Имена:</label><input type="text" placeholder=""></div>
+      <div><label>Дата:</label><input type="text" placeholder="дд.мм.гггг" style="min-width:110px;"></div>
+    </div>
+  </div>
+
+  <!-- ══ GRADE 6 & 7 — identical structure, abbreviated for space ══ -->
+  <div class="protocol" id="proto-6">
+    <div class="proto-header" data-g="6">
+      <h2>Протокол за експертна оценка — 6. клас</h2>
+      <p>Три набора · Екранно време + Нарация + Ботаническа градина · 17 задачи</p>
+    </div>
+    <div class="meta-row">
+      <div class="meta-cell"><label>Дата</label><input type="text" placeholder="дд.мм.гггг"></div>
+      <div class="meta-cell"><label>Оценител</label><input type="text" placeholder="напр. И.П. — учител 6. кл."></div>
+      <div class="meta-cell"><label>Клас / Училище</label><input type="text" placeholder="напр. 6Б, ОУ Паисий Хилендарски"></div>
+    </div>
+    <div class="instructions">
+      <strong>Как да попълните протокола:</strong> За всяка задача поставете оценка по критериите (✓ = да / × = не / ? = не съм сигурен). Финалният вердикт е на дъното.
+    </div>
+    <div class="criteria-key">
+      <div class="crit-item"><span class="crit-num">К1</span>Условието е ясно — ученик от 6. клас ще разбере какво се иска</div>
+      <div class="crit-item"><span class="crit-num">К2</span>Верният отговор е единствен (при структуриран отговор)</div>
+      <div class="crit-item"><span class="crit-num">К3</span>Ключът е ясен и приемлив (при свободен отговор)</div>
+      <div class="crit-item"><span class="crit-num">К4</span>Няма фактологична грешка</div>
+      <div class="crit-item"><span class="crit-num">К5</span>Темата е подходяща за 6. клас (не специфично учебна — общи теми)</div>
+      <div class="crit-item"><span class="crit-num">К6</span>Трудността е подходяща за 6. клас</div>
+      <div class="crit-item"><span class="crit-num">К7</span>Задачата измерва четене с разбиране, а не само предметно знание</div>
+    </div>
+
+    <table class="eval-table">
+      <thead>
+        <tr>
+          <th class="task-col">Задача</th>
+          <th class="task-col" style="width:180px;">Кратко описание</th>
+          <th class="crit-col">К1</th><th class="crit-col">К2/К3</th><th class="crit-col">К4</th><th class="crit-col">К5</th><th class="crit-col">К6</th><th class="crit-col">К7</th>
+          <th class="notes-col">Бележки</th>
+        </tr>
+      </thead>
+      <tbody id="grade6-rows">
+      </tbody>
+    </table>
+
+    <div class="summary-box">
+      <div class="sum-item"><label>Задачи за отпадане</label><textarea placeholder="напр. Ч31-6 — твърде сложно условие за 6. кл."></textarea></div>
+      <div class="sum-item"><label>Задачи за преработка</label><textarea placeholder=""></textarea></div>
+      <div class="sum-item"><label>Общи бележки за текстовете</label><textarea placeholder=""></textarea></div>
+    </div>
+    <div class="verdict-row">
+      <span>Общ вердикт:</span>
+      <label class="verdict-opt accept"><input type="radio" name="v6" value="accept"> Приема се без промени</label>
+      <label class="verdict-opt revise"><input type="radio" name="v6" value="revise"> Приема се след редакция</label>
+      <label class="verdict-opt reject"><input type="radio" name="v6" value="reject"> Изцяло за преработка</label>
+    </div>
+    <div class="sig-row">
+      <div><label>Подпис / Имена:</label><input type="text" placeholder=""></div>
+      <div><label>Дата:</label><input type="text" placeholder="дд.мм.гггг" style="min-width:110px;"></div>
+    </div>
+  </div>
+
+  <div class="protocol" id="proto-7">
+    <div class="proto-header" data-g="7">
+      <h2>Протокол за експертна оценка — 7. клас</h2>
+      <p>Три набора · Биология: класификация + гъбични инфекции + гръбначни животни · 18 задачи</p>
+    </div>
+    <div class="meta-row">
+      <div class="meta-cell"><label>Дата</label><input type="text" placeholder="дд.мм.гггг"></div>
+      <div class="meta-cell"><label>Оценител</label><input type="text" placeholder="напр. С.Д. — учител 7. кл."></div>
+      <div class="meta-cell"><label>Клас / Училище</label><input type="text" placeholder="напр. 7В, СУ Климент Охридски"></div>
+    </div>
+    <div class="instructions">
+      <strong>Как да попълните протокола:</strong> За всяка задача поставете оценка по критериите (✓ = да / × = не / ? = не съм сигурен). Финалният вердикт е на дъното.
+    </div>
+    <div class="criteria-key">
+      <div class="crit-item"><span class="crit-num">К1</span>Условието е ясно — ученик от 7. клас ще разбере какво се иска</div>
+      <div class="crit-item"><span class="crit-num">К2</span>Верният отговор е единствен (при структуриран отговор)</div>
+      <div class="crit-item"><span class="crit-num">К3</span>Ключът е ясен и приемлив (при свободен отговор)</div>
+      <div class="crit-item"><span class="crit-num">К4</span>Няма фактологична грешка</div>
+      <div class="crit-item"><span class="crit-num">К5</span>Темата е от учебното съдържание по биология за 7. клас</div>
+      <div class="crit-item"><span class="crit-num">К6</span>Трудността е подходяща — не очевидна, не непосилна за 7. клас</div>
+      <div class="crit-item"><span class="crit-num">К7</span>Задачата измерва четене с разбиране, а не само биологично знание наизуст</div>
+    </div>
+
+    <table class="eval-table">
+      <thead>
+        <tr>
+          <th class="task-col">Задача</th>
+          <th class="task-col" style="width:180px;">Кратко описание</th>
+          <th class="crit-col">К1</th><th class="crit-col">К2/К3</th><th class="crit-col">К4</th><th class="crit-col">К5</th><th class="crit-col">К6</th><th class="crit-col">К7</th>
+          <th class="notes-col">Бележки</th>
+        </tr>
+      </thead>
+      <tbody id="grade7-rows">
+      </tbody>
+    </table>
+
+    <div class="summary-box">
+      <div class="sum-item"><label>Задачи за отпадане</label><textarea placeholder="напр. Ч72-6 — твърде трудна, изисква знания от Набор 1"></textarea></div>
+      <div class="sum-item"><label>Задачи за преработка</label><textarea placeholder=""></textarea></div>
+      <div class="sum-item"><label>Общи бележки за текстовете</label><textarea placeholder=""></textarea></div>
+    </div>
+    <div class="verdict-row">
+      <span>Общ вердикт:</span>
+      <label class="verdict-opt accept"><input type="radio" name="v7" value="accept"> Приема се без промени</label>
+      <label class="verdict-opt revise"><input type="radio" name="v7" value="revise"> Приема се след редакция</label>
+      <label class="verdict-opt reject"><input type="radio" name="v7" value="reject"> Изцяло за преработка</label>
+    </div>
+    <div class="sig-row">
+      <div><label>Подпис / Имена:</label><input type="text" placeholder=""></div>
+      <div><label>Дата:</label><input type="text" placeholder="дд.мм.гггг" style="min-width:110px;"></div>
+    </div>
+  </div>
+
+</div><!-- end screen-wrapper -->
+
+<script>
+// Grade switching
+function showGrade(g, btn) {
+  document.querySelectorAll('.grade-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.protocol').forEach(p => p.classList.remove('active'));
+  btn.classList.add('active');
+  document.getElementById('proto-' + g).classList.add('active');
+}
+
+// Generate rows for grades 6 and 7
+const tasks6 = [
+  { nabor: 1, label: 'НАБОР 1 — Екранното време (непрекъснат, изложение/аргументация)', isHeader: true },
+  { id: 'Ч31-1', desc: 'Причина за алармата на учените (Н1, лесна)' },
+  { id: 'Ч31-2', desc: 'Тема на текста (Н2, оптимална)' },
+  { id: 'Ч31-3', desc: 'Препоръка на СЗО (Н1, свободен)' },
+  { id: 'Ч31-4', desc: 'Социалните мрежи и мозъка (Н2, оптимална)' },
+  { id: 'Ч31-5', desc: 'Образователните видеа — извод (Н3, оптимална)' },
+  { id: 'Ч31-6', desc: 'Съотнасяне твърдение/причина (Н2, съотнасяне)' },
+  { nabor: 2, label: 'НАБОР 2 — Първият ден (непрекъснат, нарация)', isHeader: true },
+  { id: 'Ч32-1', desc: 'Защо чантата тежи (Н2, оптимална)' },
+  { id: 'Ч32-2', desc: 'Вярно твърдение (Н1, оптимална)' },
+  { id: 'Ч32-3', desc: 'Причина за надеждата (Н1, свободен)' },
+  { id: 'Ч32-4', desc: 'Ролята на брезата (Н3, трудна)' },
+  { id: 'Ч32-5', desc: 'Две подробности за неловкост (Н2, свободен)' },
+  { nabor: 3, label: 'НАБОР 3 — Ботаническата градина (смесен, описание + таблица)', isHeader: true },
+  { id: 'Ч33-1', desc: 'Вярно твърдение (Н1, оптимална)' },
+  { id: 'Ч33-2', desc: 'Две неща от програмата (Н1, свободен)' },
+  { id: 'Ч33-3', desc: 'Клас 25 ученика — цена (Н3, оптимална)' },
+  { id: 'Ч33-4', desc: 'Семейство с фотограф — многостъпково (Н3, трудна)' },
+  { id: 'Ч33-5', desc: 'Забранено действие (Н1, лесна)' },
+  { id: 'Ч33-6', desc: 'Еднаква цена — категории (Н1, оптимална)' },
+];
+
+const tasks7 = [
+  { nabor: 1, label: 'НАБОР 1 — Класификация на организмите (непрекъснат, изложение)', isHeader: true },
+  { id: 'Ч71-1', desc: 'Основна единица в класификацията (Н1, лесна)' },
+  { id: 'Ч71-2', desc: 'Кое НЕ е вярно — Монера (Н1, оптимална)' },
+  { id: 'Ч71-3', desc: 'Наредба на таксономични категории (Н1, оптимална)' },
+  { id: 'Ч71-4', desc: 'Делфините и класификацията (Н2, оптимална)' },
+  { id: 'Ч71-5', desc: 'Еукариотна vs прокариотна клетка (Н1, свободен)' },
+  { id: 'Ч71-6', desc: 'Цел на класификационната система (Н2, оптимална)' },
+  { nabor: 2, label: 'НАБОР 2 — Гъбични инфекции (непрекъснат, аргументация)', isHeader: true },
+  { id: 'Ч72-1', desc: 'Тема на текста (Н2, оптимална)' },
+  { id: 'Ч72-2', desc: 'Три условия за Candida (Н1, свободен)' },
+  { id: 'Ч72-3', desc: 'Защо гъбичките увреждат тъкани (Н2, оптимална)' },
+  { id: 'Ч72-4', desc: 'Съотнасяне мярка/заплаха (Н2, съотнасяне)' },
+  { id: 'Ч72-5', desc: 'Може ли извод за опасност (Н3, оптимална)' },
+  { id: 'Ч72-6', desc: 'Кои царства са еукариотни (Н2, трудна)' },
+  { nabor: 3, label: 'НАБОР 3 — Гръбначни животни (смесен, описание + таблица)', isHeader: true },
+  { id: 'Ч73-1', desc: 'Вярно твърдение (Н1, оптимална)' },
+  { id: 'Ч73-2', desc: 'Студенокръвни класове от таблица (Н1, лесна)' },
+  { id: 'Ч73-3', desc: 'Земноводни от двата носителя (Н2, оптимална)' },
+  { id: 'Ч73-4', desc: 'Твърдение потвърдено в текста (Н2, оптимална)' },
+  { id: 'Ч73-5', desc: 'Опровержение на твърдение (Н3, оптимална)' },
+  { id: 'Ч73-6', desc: 'Еволюционен ред на класове (Н2, трудна)' },
+];
+
+function makeRow(task, gradeStr, idx) {
+  if (task.isHeader) {
+    const naborColors = ['1','2','3'];
+    return `<tr class="group-header" data-nabor="${task.nabor}"><td colspan="9">${task.label}</td></tr>`;
+  }
+  const id = task.id;
+  const prefix = `${gradeStr}-${idx}`;
+  const makeScoreCell = (k) => `<td class="score-cell"><div class="score-group">
+    <label><input type="radio" name="${prefix}-${k}" value="y" class="green"><span>✓</span></label>
+    <label><input type="radio" name="${prefix}-${k}" value="n" class="red"><span>×</span></label>
+    <label><input type="radio" name="${prefix}-${k}" value="q"><span>?</span></label>
+  </div></td>`;
+  return `<tr>
+    <td class="task-id">${id}</td>
+    <td class="task-desc">${task.desc}</td>
+    ${makeScoreCell('k1')}${makeScoreCell('k2')}${makeScoreCell('k4')}${makeScoreCell('k5')}${makeScoreCell('k6')}${makeScoreCell('k7')}
+    <td class="notes-cell"><textarea placeholder="напишете тук…"></textarea></td>
+  </tr>`;
+}
+
+document.getElementById('grade6-rows').innerHTML = tasks6.map((t,i) => makeRow(t,'g6',i)).join('');
+document.getElementById('grade7-rows').innerHTML = tasks7.map((t,i) => makeRow(t,'g7',i)).join('');
+</script>
+</body>
+</html>
